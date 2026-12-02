@@ -1,73 +1,60 @@
 public class MPayToPPayAdapter implements PPay {
 
-    private String custCardNo;
-    private String cardOwnerName;
-    private String cardExpMonthDate;
-    private Integer cVVNo;
-    private Double totalAmount;
-
     private final MPay mpay;
 
     public MPayToPPayAdapter(MPay mpay) {
         this.mpay = mpay;
-        setProp();
-    }
-
-    private void setProp() {
-        setCardOwnerName(this.mpay.getCustomerName());
-        setCustCardNo(this.mpay.getCreditCardNo());
-        setCardExpMonthDate(this.mpay.getCardExpMonth() + "/" + this.mpay.getCardExpYear());
-        setCVVNo(this.mpay.getCardCVVNo().intValue());
-        setTotalAmount(this.mpay.getAmount());
     }
 
     @Override
     public String getCustCardNo() {
-        return custCardNo;
+        return mpay.getCreditCardNo();
     }
 
     @Override
     public String getCardOwnerName() {
-        return cardOwnerName;
+        return mpay.getCustomerName();
     }
 
     @Override
     public String getCardExpMonthDate() {
-        return cardExpMonthDate;
+        return mpay.getCardExpMonth() + "/" + mpay.getCardExpYear();
     }
 
     @Override
     public Integer getCVVNo() {
-        return cVVNo;
+        return mpay.getCardCVVNo().intValue();
     }
 
     @Override
     public Double getTotalAmount() {
-        return totalAmount;
+        return mpay.getAmount();
     }
 
     @Override
     public void setCustCardNo(String custCardNo) {
-        this.custCardNo = custCardNo;
+        mpay.setCreditCardNo(custCardNo);
     }
 
     @Override
     public void setCardOwnerName(String cardOwnerName) {
-        this.cardOwnerName = cardOwnerName;
+        mpay.setCustomerName(cardOwnerName);
     }
 
     @Override
     public void setCardExpMonthDate(String cardExpMonthDate) {
-        this.cardExpMonthDate = cardExpMonthDate;
+        String[] partes = cardExpMonthDate.split("/");
+        mpay.setCardExpMonth(partes[0]);
+        mpay.setCardExpYear(partes[1]);
     }
 
     @Override
     public void setCVVNo(Integer cVVNo) {
-        this.cVVNo = cVVNo;
+        mpay.setCardCVVNo(cVVNo.shortValue());
     }
 
     @Override
     public void setTotalAmount(Double totalAmount) {
-        this.totalAmount = totalAmount;
+        mpay.setAmount(totalAmount);
     }
 }
