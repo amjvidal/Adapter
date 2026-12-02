@@ -3,6 +3,9 @@ public class MPayToPPayAdapter implements PPay {
     private final MPay mpay;
 
     public MPayToPPayAdapter(MPay mpay) {
+        if (mpay == null) {
+            throw new IllegalArgumentException("O objeto MPay nao pode ser nulo.");
+        }
         this.mpay = mpay;
     }
 
@@ -18,12 +21,18 @@ public class MPayToPPayAdapter implements PPay {
 
     @Override
     public String getCardExpMonthDate() {
-        return mpay.getCardExpMonth() + "/" + mpay.getCardExpYear();
+        String mes = mpay.getCardExpMonth();
+        String ano = mpay.getCardExpYear();
+        if (mes == null && ano == null) {
+            return null;
+        }
+        return (mes != null ? mes : "") + "/" + (ano != null ? ano : "");
     }
 
     @Override
     public Integer getCVVNo() {
-        return mpay.getCardCVVNo().intValue();
+        Short cvv = mpay.getCardCVVNo();
+        return (cvv != null) ? cvv.intValue() : null;
     }
 
     @Override
@@ -43,13 +52,28 @@ public class MPayToPPayAdapter implements PPay {
 
     @Override
     public void setCardExpMonthDate(String cardExpMonthDate) {
-        String[] partes = cardExpMonthDate.split("/");
-        mpay.setCardExpMonth(partes[0]);
-        mpay.setCardExpYear(partes[1]);
+        if (cardExpMonthDate == null) {
+            mpay.setCardExpMonth(null);
+            mpay.setCardExpYear(null);
+            return;
+        }
+        String[] partes = cardExpMonthDate.split("/", -1);
+        if (partes.length != 2 || partes[0].trim().isEmpty() || partes[1].trim().isEmpty()) {
+            throw new IllegalArgumentException("Data de validade invalida. Use o formato MM/AA ou MM/AAAA.");
+        }
+        mpay.setCardExpMonth(partes[0].trim());
+        mpay.setCardExpYear(partes[1].trim());
     }
 
     @Override
     public void setCVVNo(Integer cVVNo) {
+        if (cVVNo == null) {
+            mpay.setCardCVVNo(null);
+            return;
+        }
+        if (cVVNo < 0 || cVVNo > Short.MAX_VALUE) {
+            throw new IllegalArgumentException("CVV fora do intervalo valido para Short: " + cVVNo);
+        }
         mpay.setCardCVVNo(cVVNo.shortValue());
     }
 
